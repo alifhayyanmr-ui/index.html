@@ -1,0 +1,186 @@
+<html>
+        <head><title>Downloaded HTML</title></head>
+        <body>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;"><!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JKKA UKLA: Ujian Pefungsian</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background-color: #0f172a;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .kotak {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    border-top: 4px solid #facc15;
+  }
+  h2 { margin-top: 0; color: #facc15; font-size: 20px; }
+  label { display: block; margin-top: 15px; font-size: 14px; font-weight: bold; }
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    background: #0f172a;
+    border: 1px solid #475569;
+    color: #fff;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: #facc15;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .ralat {
+    background: #ef4444;
+    color: white;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 15px;
+    display: none;
+    font-size: 14px;
+  }
+  .jaya {
+    background: #22c55e;
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: none;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="kotak">
+  <h2>JKKA UKLA: Ujian Pefungsian</h2>
+  <p style="font-size: 13px; color: #94a3b8;">Sila masukkan Nama dan Kod Badan ahli yang sah.</p>
+
+  <form id="borangUjian">
+    <label for="nama">Nama Peserta</label>
+    <input type="text" id="nama" placeholder="Contoh: Alif Hayyan" autocomplete="off" required>
+
+    <label for="kod">Kod Badan</label>
+    <input type="text" id="kod" placeholder="Contoh: jkkapro" autocomplete="off" required>
+
+    <div class="ralat" id="mesejRalat">Ralat: Maklumat Pendaftaran Ahli Tidak Dikenali</div>
+
+    <button type="submit" id="btnHantar">Sahkan &amp; Hantar</button>
+  </form>
+
+  <div class="jaya" id="mesejJaya">
+    <strong>Berjaya!</strong> Pendaftaran disahkan untuk <span id="namaSah"></span>. Rekod telah dihantar.
+  </div>
+</div>
+
+<script>
+  const WEB3FORMS_KEY = "1edc9086-db9c-4081-aab1-11999a4aafd4";
+
+  const senaraiAhli = [
+    { nama: "Wan Ahmad Farhan", kod: "1001jkka" },
+    { nama: "Iz Hayan", kod: "1002jkka" },
+    { nama: "Afiq Abdul Haziq", kod: "1003jkka" },
+    { nama: "Adam Ziqri", kod: "1004jkka" },
+    { nama: "Adam Darwisy", kod: "1005jkka" },
+    { nama: "Airil Mikhail", kod: "1006jkka" },
+    { nama: "Ahmad Uwais", kod: "1007jkka" },
+    { nama: "Wan Muhamad Uwais Al-qarni", kod: "1008jkka" },
+    { nama: "Fayyadh", kod: "1009jkka" },
+    { nama: "Iqbal Mustaqim", kod: "1010" },
+    { nama: "Ali Imran", kod: "1011jkka" },
+    { nama: "Adam Mikhail", kod: "114jkka0" },
+    { nama: "Ammar Sufyan", kod: "114jkka1" },
+    { nama: "Aidid Zafran", kod: "00011jkkap0" },
+    { nama: "Ammar Darwish", kod: "00011jkkap1" },
+    { nama: "Hadif Nawfal", kod: "0450jkkab0" },
+    { nama: "Hafizudin", kod: "0450jkka1" },
+    { nama: "Ziyad Zidane", kod: "1012jkka" },
+    { nama: "Abdul Baasith", kod: "1013jkka" },
+    { nama: "Aqil Rizqi", kod: "1014jkka" },
+    { nama: "Alif Hayyan", kod: "jkkapro" }
+  ];
+
+  function normalisasi(str) {
+    return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  document.getElementById("borangUjian").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const inputNama = document.getElementById("nama").value;
+    const inputKod = document.getElementById("kod").value;
+    const divRalat = document.getElementById("mesejRalat");
+    const divJaya = document.getElementById("mesejJaya");
+    const btn = document.getElementById("btnHantar");
+
+    const padanan = senaraiAhli.find(a => 
+      normalisasi(a.nama) === normalisasi(inputNama) && normalisasi(a.kod) === normalisasi(inputKod)
+    );
+
+    if (!padanan) {
+      divRalat.style.display = "block";
+      divJaya.style.display = "none";
+      return;
+    }
+
+    divRalat.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Menghantar...";
+
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: "Ujian Pefungsian UKLA - " + padanan.nama,
+          Nama: inputNama,
+          Kod_Badan: padanan.kod
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById("namaSah").textContent = padanan.nama;
+        divJaya.style.display = "block";
+        document.getElementById("borangUjian").style.display = "none";
+      } else {
+        divRalat.textContent = "Ralat pelayan. Sila cuba lagi.";
+        divRalat.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Sahkan & Hantar";
+      }
+    } catch (err) {
+      divRalat.textContent = "Ralat sambungan internet.";
+      divRalat.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Sahkan & Hantar";
+    }
+  });
+</script>
+
+</body>
+</html></pre>
+        </body>
+    </html>
